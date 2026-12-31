@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIDNIGHT | My Private Journal</title>
+<style>
+:root {
+  --bg:#090909;
+  --panel:#131313;
+  --panel2:#191919;
+  --gold:#c9a96e;
+  --gold2:#e4c994;
+  --text:#eeeae3;
+  --muted:#88847e;
+  --border:#29251f;
+  --danger:#c87575;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Georgia,'Times New Roman',serif;
+  min-height:100vh;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
+/* LOCK SCREEN */
+#lockScreen{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:24px;
+  background:radial-gradient(ellipse at center,#201a10 0%,#090909 65%);
+}
+.lock-card{
+  width:100%;max-width:410px;text-align:center;
+  padding:42px 30px;background:#111;
+  border:1px solid var(--border);border-radius:16px;
+}
+.logo{
+  font-size:38px;letter-spacing:9px;color:var(--gold);
+  margin:10px 0;
+}
+.subtitle{font-size:12px;letter-spacing:4px;color:var(--muted)}
+.lock-card p{color:var(--muted);font-size:14px;line-height:1.7}
+.field{
+  width:100%;padding:14px 15px;margin:9px 0;
+  background:#1b1b1b;border:1px solid #383027;
+  border-radius:7px;color:white;outline:none;
+}
+.field:focus{border-color:var(--gold)}
+.btn{
+  background:var(--gold);color:#17120b;border:0;
+  border-radius:6px;padding:12px 19px;font-weight:bold;
+  transition:.2s;
+}
+.btn:hover{background:var(--gold2)}
+.btn-outline{
+  background:transparent;color:var(--gold);
+  border:1px solid #5c4930;border-radius:6px;
+  padding:10px 15px;
+}
+.btn-outline:hover{background:#211b12}
+.btn-danger{color:var(--danger);border-color:#593333}
+.lock-card .btn{width:100%;margin-top:10px}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+/* APP */
+#app{display:none;min-height:100vh}
+.sidebar{
+  width:240px;position:fixed;left:0;top:0;bottom:0;
+  background:#101010;border-right:1px solid var(--border);
+  padding:28px 18px;z-index:5;
+}
+.brand{font-size:24px;letter-spacing:5px;color:var(--gold)}
+.brand-sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:6px}
+.nav{margin-top:43px;display:grid;gap:8px}
+.nav button{
+  background:transparent;border:0;color:#aaa;
+  text-align:left;padding:13px 12px;border-radius:7px;
+  font-size:14px;
+}
+.nav button:hover,.nav button.active{
+  background:#211c14;color:var(--gold);
+}
+.sidebar-bottom{
+  position:absolute;bottom:25px;left:20px;right:20px;
+  border-top:1px solid var(--border);padding-top:16px;
+}
+.main{margin-left:240px;padding:35px 5%;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.date-label{font-size:12px;color:var(--muted);letter-spacing:2px}
+.page-title{font-size:30px;font-weight:normal;margin:7px 0}
+.quote{
+  background:linear-gradient(120deg,#201a11,#151515);
+  border:1px solid #3b3020;border-radius:10px;
+  padding:25px;margin-bottom:25px;
+}
+.quote-text{font-size:19px;line-height:1.6;font-style:italic}
+.quote-author{font-size:12px;color:var(--gold);margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:9px;padding:20px;
+}
+.stat-number{font-size:28px;color:var(--gold);margin:8px 0}
+.stat-label{font-size:12px;color:var(--muted);letter-spacing:1px}
+.section{margin-top:35px}
+.section-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:15px;
+}
+.section-heading h2{font-weight:normal;font-size:20px}
+.entry-card{
+  background:var(--panel);border:1px solid var(--border);
+  padding:19px;border-radius:9px;margin-bottom:12px;
+  transition:.2s;
+}
+.entry-card:hover{border-color:#6b5635}
+.entry-top{display:flex;justify-content:space-between;gap:10px}
+.entry-title{font-size:19px;color:var(--gold2)}
+.entry-date{font-size:11px;color:var(--muted)}
+.entry-preview{font-family:Arial,sans-serif;color:#aaa;
+  font-size:13px;line-height:1.7;margin-top:10px;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.entry-photo{max-width:100%;max-height:180px;object-fit:cover;
+  border-radius:6px;margin-top:12px}
+.entry-actions{display:flex;gap:8px;margin-top:14px}
+.entry-actions button{font-size:12px}
+.form-panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:25px;
+}
+.form-label{font-size:12px;color:var(--gold);display:block;margin:16px 0 6px}
+textarea.field{min-height:220px;resize:vertical;font-family:Arial,sans-serif;line-height:1.7}
+select.field{appearance:auto}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.search-row{display:flex;gap:10px;margin-bottom:18px}
+.search-row .field{margin:0}
+.calendar{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:5px;
+  text-align:center;
+}
+.cal-head{font-size:11px;color:var(--gold);padding:10px 0}
+.cal-day{
+  background:#171717;border:1px solid var(--border);
+  min-height:55px;border-radius:5px;color:#ccc;
+  position:relative;padding:9px 2px;
+}
+.cal-day:hover{border-color:var(--gold)}
+.cal-day.today{border-color:var(--gold);color:var(--gold)}
+.cal-day.has-entry:after{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--gold);position:absolute;bottom:6px;
+  left:calc(50% - 2px);
+}
+.cal-day.empty{background:transparent;border-color:transparent}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mood{
+  background:#191919;border:1px solid var(--border);
+  border-radius:8px;padding:17px 5px;text-align:center;color:white;
+}
+.mood.selected{border-color:var(--gold);background:#292114}
+.mood span{font-size:25px;display:block;margin-bottom:8px}
+.mood small{font-size:11px;color:var(--muted)}
+.empty-state{
+  text-align:center;padding:40px 15px;
+  color:var(--muted);border:1px dashed #393126;
+  border-radius:9px;line-height:2;
+}
+#toast{
+  position:fixed;bottom:22px;right:22px;
+  background:#292116;border:1px solid var(--gold);
+  color:var(--gold2);padding:13px 20px;
+  border-radius:7px;z-index:20;display:none;
+}
+footer{text-align:center;color:#555;font-size:11px;margin-top:45px;padding-bottom:25px}
+@media(max-width:800px){
+  .sidebar{width:100%;height:auto;bottom:auto;position:relative;padding:15px}
+  .nav{display:flex;overflow-x:auto;margin-top:16px}
+  .nav button{white-space:nowrap;padding:10px}
+  .sidebar-bottom{display:none}
+  .main{margin-left:0;padding:24px 15px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .mood-grid{grid-template-columns:repeat(3,1fr)}
+  .logo{font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN -->
+<div id="lockScreen">
+ <div class="lock-card">
+  <div style="font-size:35px">✧</div>
+  <div class="logo">MIDNIGHT</div>
+  <div class="subtitle">YOUR PRIVATE JOURNAL</div>
+  <p id="lockMessage">A quiet place for your thoughts, dreams and memories.</p>
+  <input id="password" class="field" type="password"
+    placeholder="Create your password" autocomplete="new-password">
+  <input id="confirmPassword" class="field" type="password"
+    placeholder="Confirm your password">
+  <button class="btn" id="unlockButton" onclick="unlock()">ENTER YOUR JOURNAL</button>
+  <p class="small" id="lockHint">Create a password to begin.</p>
+  <p class="small">Your journal stays in this browser on this device.</p>
+ </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="app">
+ <aside class="sidebar">
+  <div class="brand">MIDNIGHT</div>
+  <div class="brand-sub">MY PRIVATE JOURNAL</div>
+  <nav class="nav">
+   <button class="active" data-page="home" onclick="showPage('home')">⌂ &nbsp; Home</button>
+   <button data-page="write" onclick="newEntry()">✎ &nbsp; Write entry</button>
+   <button data-page="entries" onclick="showPage('entries')">▤ &nbsp; My memories</button>
+   <button data-page="calendar" onclick="showPage('calendar')">▦ &nbsp; Calendar</button>
+   <button data-page="moods" onclick="showPage('moods')">☾ &nbsp; Mood tracker</button>
+   <button data-page="prompts" onclick="showPage('prompts')">✧ &nbsp; Writing ideas</button>
+   <button data-page="settings" onclick="showPage('settings')">⚙ &nbsp; Settings</button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="small">A little space just for you.</div>
+   <button class="btn-outline" style="width:100%;margin-top:12px" onclick="lockApp()">Lock journal</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <div class="topbar">
+   <div>
+    <div class="date-label" id="todayLabel"></div>
+    <h1 class="page-title" id="pageTitle">Welcome back.</h1>
+   </div>
+   <button class="btn-outline" onclick="newEntry()">＋ New entry</button>
+  </div>
+  <div id="pageContent"></div>
+  <footer> MIDNIGHT · A PRIVATE PLACE FOR YOUR THOUGHTS ✧ </footer>
+ </main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "midnight_journal_v1";
+const PASSKEY = "midnight_pass_v1";
+
+let entries = [];
+let selectedMood = "";
+let editingId = null;
+let calendarMonth = new Date().getMonth();
+let calendarYear = new Date().getFullYear();
+let selectedDate = null;
+let currentPage = "home";
+
+const moods = [
+ ["😊","Happy"],["🥰","Grateful"],["😌","Calm"],
+ ["😔","Sad"],["😰","Anxious"],["😤","Frustrated"],
+ ["🤩","Excited"],["🥱","Tired"],["😐","Okay"],["❤️","Loved"]
+];
+
+const quotes = [
+ ["The secret of getting ahead is getting started.","Mark Twain"],
+ ["Every day is a new beginning.","Unknown"],
+ ["Your story is still being written.","Unknown"],
+ ["Little by little, one travels far.","J. R. R. Tolkien"],
+ ["Believe you can and you're halfway there.","Theodore Roosevelt"],
+ ["Collect moments, not things.","Unknown"],
+ ["The future belongs to those who believe in their dreams.","Eleanor Roosevelt"],
+ ["Be yourself; everyone else is already taken.","Oscar Wilde"]
+];
+
+const prompts = [
+ "What made you smile today?",
+ "If you could relive one moment, which would it be?",
+ "What is one thing you are grateful for?",
+ "Describe a place where you feel completely at peace.",
+ "What is something you want your future self to remember?",
+ "What is one fear you would like to overcome?",
+ "Describe your perfect day from beginning to end.",
+ "Who has made a positive difference in your life?",
+ "What is a small achievement you are proud of?",
+ "What would you tell your younger self?",
+ "What are three things you want to experience?",
+ "Describe a memory that always makes you smile."
+];
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+function formatDate(d){
+ return new Date(d+"T12:00:00").toLocaleDateString("en-IN",
+ {day:"numeric",month:"long",year:"numeric"});
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(entries));
+  return true;
+ }catch(e){
+  alert("Storage is full. Try removing some large photos.");
+  return false;
+ }
+}
+function load(){
+ try{entries=JSON.parse(localStorage.getItem(KEY)||"[]");}
+ catch(e){entries=[];}
+}
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",2300);
+}
+async function hashPassword(p){
+ const bytes=new TextEncoder().encode(p);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest))
+ .map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function unlock(){
+ const p=$("password").value;
+ const c=$("confirmPassword").value;
+ if(!p){toast("Please enter a password.");return;}
+ if(!localStorage.getItem(PASSKEY)){
+  if(p.length<4){toast("Use at least 4 characters.");return;}
+  if(p!==c){toast("Passwords do not match.");return;}
+  localStorage.setItem(PASSKEY,await hashPassword(p));
+  toast("Your journal is ready!");
+ }else{
+  if(await hashPassword(p)!==localStorage.getItem(PASSKEY)){
+   toast("Incorrect password.");
+   return;
+  }
+ }
+ $("password").value="";
+ $("confirmPassword").value="";
+ load();
+ $("lockScreen").style.display="none";
+ $("app").style.display="block";
+ $("todayLabel").textContent=new Date().toLocaleDateString(
+ "en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}
+ ).toUpperCase();
+ showPage("home");
+}
+function lockApp(){
+ $("app").style.display="none";
+ $("lockScreen").style.display="flex";
+ $("confirmPassword").classList.add("hidden");
+ $("password").value="";
+ $("lockMessage").textContent="Welcome back. Your journal is waiting.";
+ $("lockHint").textContent="Enter your password to continue.";
+ $("unlockButton").textContent="UNLOCK JOURNAL";
+}
+function showPage(page){
+ currentPage=page;
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page)
+ );
+ const titles={
+  home:"Welcome back.",entries:"Your memories",
+  calendar:"Your calendar",moods:"Your moods",
+  prompts:"A little inspiration",settings:"Journal settings",
+  write:editingId?"Edit your memory":"A new memory"
+ };
+ $("pageTitle").textContent=titles[page]||"MIDNIGHT";
+ if(page==="home") renderHome();
+ if(page==="entries") renderEntries();
+ if(page==="write") renderEditor();
+ if(page==="calendar") renderCalendar();
+ if(page==="moods") renderMoods();
+ if(page==="prompts") renderPrompts();
+ if(page==="settings") renderSettings();
+}
+function newEntry(){
+ editingId=null;selectedMood="";
+ showPage("write");
+}
+function renderHome(){
+ const count=entries.length;
+ const streak=calculateStreak();
+ const latest=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+ const q=quotes[new Date().getDate()%quotes.length];
+ $("pageContent").innerHTML=`
+ <div class="quote">
+  <div class="quote-text">“${escapeHTML(q[0])}”</div>
+  <div class="quote-author">— ${escapeHTML(q[1])}</div>
+ </div>
+ <div class="grid">
+  <div class="stat"><div class="stat-label">TOTAL MEMORIES</div>
+   <div class="stat-number">${count}</div><div class="small">Moments saved</div></div>
+  <div class="stat"><div class="stat-label">WRITING STREAK</div>
+   <div class="stat-number">${streak} ✧</div><div class="small">Consecutive days</div></div>
+  <div class="stat"><div class="stat-label">TODAY</div>
+   <div class="stat-number">${entries.filter(e=>e.date===today()).length}</div>
+   <div class="small">Entries today</div></div>
+ </div>
+ <div class="section">
+  <div class="section-heading"><h2>Recent memories</h2>
+   <button class="btn-outline" onclick="showPage('entries')">View all →</button></div>
+  ${latest.length?latest.map(entryHTML).join(""):
+  '<div class="empty-state">✧<br>Your story begins here.<br>Write your first memory today.</div>'}
+ </div>
+ <div class="section">
+  <div class="section-heading"><h2>Today's little reminder</h2></div>
+  <div class="stat">You don't have to make every day extraordinary.<br>
+  Sometimes the ordinary moments become the most beautiful memories.</div>
+ </div>`;
+}
+function entryHTML(e){
+ return `<div class="entry-card">
+  <div class="entry-top">
+   <div><div class="entry-title">${escapeHTML(e.title||"Untitled memory")}</div>
+   <div class="entry-date">${formatDate(e.date)} · ${escapeHTML(e.mood||"")}</div></div>
+  </div>
+  <div class="entry-preview">${escapeHTML(e.body.slice(0,260))}${e.body.length>260?"…":""}</div>
+  ${e.photo?`<img class="entry-photo" src="${e.photo}" alt="Diary memory">`:""}
+  <div class="entry-actions">
+   <button class="btn-outline" onclick="editEntry('${e.id}')">Edit</button>
+   <button class="btn-outline btn-danger" onclick="deleteEntry('${e.id}')">Delete</button>
+  </div>
+ </div>`;
+}
+function renderEntries(){
+ const sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date));
+ $("pageContent").innerHTML=`
+ <div class="search-row">
+  <input id="searchInput" class="field" placeholder="Search your memories..." oninput="filterEntries()">
+  <input id="dateFilter" class="field" type="date" onchange="filterEntries()" style="max-width:170px">
+ </div>
+ <div id="entryList">${sorted.length?sorted.map(entryHTML).join(""):
+ '<div class="empty-state">No memories yet. Start writing!</div>'}</div>`;
+}
+function filterEntries(){
+ const q=$("searchInput").value.toLowerCase();
+ const d=$("dateFilter").value;
+ const found=[...entries].filter(e=>
+  (!q||(e.title+" "+e.body+" "+e.mood).toLowerCase().includes(q))&&
+  (!d||e.date===d)
+ ).sort((a,b)=>b.date.localeCompare(a.date));
+ $("entryList").innerHTML=found.length?found.map(entryHTML).join(""):
+ '<div class="empty-state">No matching memories found.</div>';
+}
+function renderEditor(){
+ const e=entries.find(x=>x.id===editingId);
+ selectedMood=e?.mood||"";
+ $("pageContent").innerHTML=`
+ <div class="form-panel">
+  <label class="form-label">DATE</label>
+  <input id="entryDate" class="field" type="date" value="${e?.date||today()}">
+  <label class="form-label">TITLE OF YOUR MEMORY</label>
+  <input id="entryTitle" class="field" maxlength="100"
+   placeholder="Give this memory a name..." value="${escapeHTML(e?.title||"")}">
+  <label class="form-label">HOW ARE YOU FEELING?</label>
+  <div class="mood-grid">
+   ${moods.map(m=>`<button type="button" class="mood ${selectedMood===m[1]?"selected":""}"
+   onclick="chooseMood('${m[1]}')"><span>${m[0]}</span><small>${m[1]}</small></button>`).join("")}
+  </div>
+  <label class="form-label">YOUR THOUGHTS</label>
+  <textarea id="entryBody" class="field" placeholder="Dear diary...&#10;&#10;Today, I want to remember...">${escapeHTML(e?.body||"")}</textarea>
+  <label class="form-label">ADD A PHOTO TO THIS MEMORY</label>
+  <input id="photoInput" class="field" type="file" accept="image/*">
+  <div id="photoPreview">${e?.photo?`<img class="entry-photo" src="${e.photo}">`:""}</div>
+  <div class="toolbar">
+   <button class="btn" onclick="saveEntry()">SAVE MEMORY ✧</button>
+   <button class="btn-outline" onclick="showPage('entries')">Cancel</button>
+  </div>
+  <p class="small">Your writing is saved locally in this browser.</p>
+ </div>`;
+ $("photoInput").addEventListener("change",async ev=>{
+  const file=ev.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){toast("Choose an image.");return;}
+  try{
+   const data=await compressImage(file);
+   $("photoPreview").innerHTML=`<img class="entry-photo" src="${data}">`;
+   $("photoPreview").dataset.photo=data;
+  }catch(err){toast("Could not load photo.");}
+ });
+ if(e && e.photo)$("photoPreview").dataset.photo=e.photo;
+}
+function chooseMood(m){
+ selectedMood=m;
+ document.querySelectorAll(".mood").forEach(b=>
+  b.classList.toggle("selected",b.textContent.includes(m))
+ );
+}
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=reject;
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=reject;
+   img.onload=()=>{
+    const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",.72));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function saveEntry(){
+ const date=$("entryDate").value;
+ const title=$("entryTitle").value.trim();
+ const body=$("entryBody").value.trim();
+ if(!date||!title||!body){toast("Please add a date, title and entry.");return;}
+ const old=entries.find(e=>e.id===editingId);
+ const photo=$("photoPreview").dataset.photo||old?.photo||"";
+ const obj={
+  id:editingId||String(Date.now()),
+  date,title,body,mood:selectedMood,photo,
+  updated:new Date().toISOString()
+ };
+ if(editingId)entries=entries.map(e=>e.id===editingId?obj:e);
+ else entries.push(obj);
+ if(!save())return;
+ editingId=null;toast("Your memory has been saved ✧");showPage("entries");
+}
+function editEntry(id){
+ editingId=id;showPage("write");
+}
+function deleteEntry(id){
+ if(!confirm("Delete this memory permanently?"))return;
+ entries=entries.filter(e=>e.id!==id);
+ save();toast("Memory deleted.");showPage("entries");
+}
+function renderCalendar(){
+ const first=new Date(calendarYear,calendarMonth,1);
+ const days=new Date(calendarYear,calendarMonth+1,0).getDate();
+ const offset=first.getDay();
+ const monthName=first.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+ let html="";
+ for(let i=0;i<offset;i++)html+='<div class="cal-day empty"></div>';
+ for(let d=1;d<=days;d++){
+  const date=`${calendarYear}-${String(calendarMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  const has=entries.some(e=>e.date===date);
+  html+=`<button class="cal-day ${has?"has-entry":""} ${date===today()?"today":""}"
+   onclick="showDateEntries('${date}')">${d}</button>`;
+ }
+ $("pageContent").innerHTML=`
+ <div class="form-panel">
+  <div class="calendar-head">
+   <button class="btn-outline" onclick="changeMonth(-1)">←</button>
+   <h2 style="font-weight:normal;color:var(--gold)">${monthName}</h2>
+   <button class="btn-outline" onclick="changeMonth(1)">→</button>
+  </div>
+  <div class="calendar">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="cal-head">${x}</div>`).join("")}${html}</div>
+  <p class="small">Gold dots indicate days with saved memories. Select a date to view its entries.</p>
+ </div>
+ <div class="section" id="dateEntries"></div>`;
+}
+function changeMonth(delta){
+ calendarMonth+=delta;
+ if(calendarMonth>11){calendarMonth=0;calendarYear++;}
+ if(calendarMonth<0){calendarMonth=11;calendarYear--;}
+ renderCalendar();
+}
+function showDateEntries(date){
+ const found=entries.filter(e=>e.date===date);
+ $("dateEntries").innerHTML=`<h2>${formatDate(date)}</h2>`+
+ (found.length?found.map(entryHTML).join(""):'<div class="empty-state">No memories on this day.</div>');
+}
+function renderMoods(){
+ const counts={};
+ moods.forEach(m=>counts[m[1]]=entries.filter(e=>e.mood===m[1]).length);
+ $("pageContent").innerHTML=`
+ <div class="form-panel">
+  <h2 style="font-weight:normal">Your emotional diary</h2>
+  <p class="small">Every feeling deserves a place in your story.</p>
+  <div class="grid" style="margin-top:22px">
+  ${moods.map(m=>`<div class="stat" style="text-align:center">
+   <div style="font-size:29px">${m[0]}</div>
+   <div class="gold">${m[1]}</div>
+   <div class="stat-number">${counts[m[1]]}</div>
+   <div class="small">entries</div>
+  </div>`).join("")}
+  </div>
+  <p class="small" style="margin-top:20px">Choose a mood while writing an entry to build your personal mood history.</p>
+ </div>`;
+}
+function renderPrompts(){
+ $("pageContent").innerHTML=`
+ <div class="quote">
+  <div class="quote-text">“${escapeHTML(prompts[new Date().getDate()%prompts.length])}”</div>
+  <div class="quote-author">TODAY'S WRITING PROMPT</div>
+  <button class="btn-outline" style="margin-top:15px" onclick="randomPrompt()">Another idea ↻</button>
+  <button class="btn" style="margin-top:15px;margin-left:7px" onclick="usePrompt()">Write about this</button>
+ </div>
+ <div class="section"><h2 style="font-weight:normal">More things to write about</h2>
+ ${prompts.map((p,i)=>`<div class="entry-card">
+  <div>${i+1}. ${escapeHTML(p)}</div>
+  <button class="btn-outline" style="margin-top:12px" onclick="usePrompt(${i})">Use this prompt</button>
+ </div>`).join("")}
+ </div>`;
+}
+let activePrompt=prompts[new Date().getDate()%prompts.length];
+function randomPrompt(){
+ activePrompt=prompts[Math.floor(Math.random()*prompts.length)];
+ renderPrompts();
+}
+function usePrompt(index){
+ if(index!==undefined)activePrompt=prompts[index];
+ newEntry();
+ $("entryBody").value=activePrompt+"\n\n";
+}
+function calculateStreak(){
+ const dates=[...new Set(entries.map(e=>e.date))].sort().reverse();
+ if(!dates.length)return 0;
+ let cursor=new Date(today()+"T12:00:00");
+ if(dates[0]!==today()){
+  cursor.setDate(cursor.getDate()-1);
+  if(dates[0]!==cursor.toISOString().slice(0,10))return 0;
+ }
+ let streak=0;
+ for(const d of dates){
+  if(d===cursor.toISOString().slice(0,10)){
+   streak++;cursor.setDate(cursor.getDate()-1);
+  }else break;
+ }
+ return streak;
+}
+function renderSettings(){
+ $("pageContent").innerHTML=`
+ <div class="form-panel">
+  <h2 style="font-weight:normal">Your journal</h2>
+  <p class="small">MIDNIGHT · Private memories stored on this browser.</p>
+  <div class="section">
+   <h3 class="gold">Export your memories</h3>
+   <p class="small">Download a backup of your entries as a JSON file.</p>
+   <button class="btn" onclick="exportData()">DOWNLOAD BACKUP</button>
+  </div>
+  <div class="section">
+   <h3 class="gold">Import a backup</h3>
+   <input id="importFile" class="field" type="file" accept=".json,application/json">
+   <button class="btn-outline" onclick="importData()">IMPORT BACKUP</button>
+  </div>
+  <div class="section">
+   <h3 class="gold">Lock your journal</h3>
+   <button class="btn-outline" onclick="lockApp()">LOCK NOW</button>
+  </div>
+  <div class="section">
+   <h3 style="color:var(--danger)">Reset journal password</h3>
+   <p class="small">This removes the password setting. Your entries remain saved. Set a new password next time you open the app.</p>
+   <button class="btn-outline btn-danger" onclick="resetPassword()">RESET PASSWORD</button>
+  </div>
+  <div class="section">
+   <h3 style="color:var(--danger)">Delete all memories</h3>
+   <button class="btn-outline btn-danger" onclick="clearAll()">DELETE EVERYTHING</button>
+  </div>
+  <p class="small">Privacy note: the password screen is a convenience lock, not strong encryption. Your entries are stored in browser storage and are not encrypted. Anyone with access to your browser profile may be able to access the data. Export backups and keep your laptop secure.</p>
+ </div>`;
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(entries,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="midnight-journal-backup.json";a.click();
+ URL.revokeObjectURL(url);toast("Backup downloaded.");
+}
+function importData(){
+ const file=$("importFile").files[0];
+ if(!file){toast("Choose a backup file first.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data)||!data.every(e=>e.id&&e.date&&typeof e.body==="string")){
+    throw new Error("Invalid backup");
+   }
+   if(!confirm("Import and add these memories to your journal?"))return;
+   const ids=new Set(entries.map(e=>e.id));
+   data.forEach(e=>{if(!ids.has(e.id))entries.push(e);});
+   if(save())toast("Backup imported.");
+  }catch(e){toast("That backup file is not valid.");}
+ };
+ reader.readAsText(file);
+}
+function resetPassword(){
+ if(!confirm("Remove the password setting? Your entries will remain."))return;
+ localStorage.removeItem(PASSKEY);
+ toast("Password reset. Lock the journal and create a new one.");
+}
+function clearAll(){
+ if(!confirm("This permanently deletes ALL your journal entries. Continue?"))return;
+ if(!confirm("Are you absolutely sure? Download a backup first if needed."))return;
+ entries=[];save();toast("All entries deleted.");showPage("home");
+}
+// Initial setup
+(function init(){
+ if(localStorage.getItem(PASSKEY)){
+  $("lockMessage").textContent="Welcome back. Your memories are waiting.";
+  $("lockHint").textContent="Enter your password to open your journal.";
+  $("confirmPassword").classList.add("hidden");
+  $("unlockButton").textContent="UNLOCK JOURNAL";
+ }else{
+  $("confirmPassword").classList.remove("hidden");
+ }
+})();
+</script>
+</body>
+</html>
